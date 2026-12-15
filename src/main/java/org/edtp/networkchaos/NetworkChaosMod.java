@@ -5,16 +5,17 @@ import org.edtp.networkchaos.api.ChaosPresets;
 import org.edtp.networkchaos.api.ChaosStats;
 import org.edtp.networkchaos.api.DirectionStats;
 import org.edtp.networkchaos.api.NetworkChaos;
-import com.mojang.brigadier.arguments.LongArgumentType;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.minecraft.commands.CommandPermissionLevels;
+import net.minecraft.commands.arguments.LongArgument;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.permissions.Permissions;
 
 import java.util.Locale;
 
 import static net.minecraft.commands.Commands.argument;
+import static net.minecraft.commands.Commands.hasPermission;
 import static net.minecraft.commands.Commands.literal;
 
 public final class NetworkChaosMod implements ModInitializer {
@@ -25,8 +26,7 @@ public final class NetworkChaosMod implements ModInitializer {
         CommandRegistrationCallback.EVENT.register(
                 (dispatcher, registryAccess, environment) -> dispatcher.register(
                         literal("networkchaos")
-                                .requires(source -> source.permissions()
-                                        .hasPermission(Permissions.COMMANDS_GAMEMASTER))
+                                .requires(hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                                 .then(literal("off").executes(context -> {
                                     NetworkChaos.disable();
                                     context.getSource().sendSuccess(
@@ -61,9 +61,9 @@ public final class NetworkChaosMod implements ModInitializer {
     private static com.mojang.brigadier.builder.RequiredArgumentBuilder<
             net.minecraft.commands.CommandSourceStack, Long> seedArgument(
             ChaosPreset preset) {
-        return argument("seed", LongArgumentType.longArg())
+        return argument("seed", LongArgument.longArg())
                 .executes(context -> {
-                    long seed = LongArgumentType.getLong(context, "seed");
+                    long seed = LongArgument.getLong(context, "seed");
                     ChaosConfig config = switch (preset) {
                         case LATENCY -> ChaosPresets.latency(seed);
                         case LOSSY -> ChaosPresets.lossy(seed);

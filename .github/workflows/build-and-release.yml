@@ -2,13 +2,8 @@ name: Build and release
 
 on:
   push:
-    branches:
-      - main
     tags:
       - '[0-9]*'
-  pull_request:
-    branches:
-      - main
 
 permissions:
   contents: read
@@ -45,7 +40,7 @@ jobs:
           fi
 
       - name: Build and test
-        run: ./gradlew clean build --stacktrace
+        run: ./gradlew clean build runGameTest --stacktrace
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v6
